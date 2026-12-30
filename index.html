@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Секретное сообщение</title>
+<meta name="claude:search" content="Секретное сообщение: чёрный экран с кнопкой, после нажатия появляется имя из признаний в любви на разных языках.">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#000;color:#eee;font-family:ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
+#s{height:100%;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 24px;font-size:14px;cursor:pointer}
+p{margin:0}.r{color:#d9435f}.g{color:#3ddc6a}
+button{align-self:flex-start;font:bold 14px inherit;letter-spacing:1px;color:#fff;background:#85001f;border:1px solid #d9435f;padding:16px 28px}
+small{color:#888}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:none}
+</style></head><body>
+<div id="s"><p class="r">[system] Initializing heart.PROTOCOL_v2.0...</p><p>[status] <b class="g">READY</b></p><p><i>&gt; Секретное сообщение для тебя, открой его</i></p><button>🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button><small>(или просто нажми в любом месте)</small></div>
+<canvas></canvas>
+<script>
+const words=["Я тебя люблю","I love you","Te amo","Ti amo","Je t’aime","Ich liebe dich","Я тебе кохаю","Kocham cię","Eu te amo","Seni seviyorum","사랑해","我爱你","愛してる","Σ’ αγαπώ","Jag älskar dig","Ik hou van jou","Anh yêu em","Aku cinta kamu"];
+const s=document.getElementById('s'),c=document.querySelector('canvas'),x=c.getContext('2d');
+let items=[],t0;
+function build(){
+  const w=Math.round(innerWidth),h=Math.round(innerHeight),d=devicePixelRatio||1;
+  c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
+  items=[];const placed=[];
+  const m=document.createElement('canvas');m.width=w;m.height=h;
+  const g=m.getContext('2d'),lines=w<h?['ИР','ЧИК']:['ИРЧИК'];
+  g.font='900 100px Arial';
+  const size=Math.min(96*w/Math.max(...lines.map(l=>g.measureText(l).width)),h*.8/lines.length);
+  g.font=`900 ${size}px Arial`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';
+  lines.forEach((l,n)=>g.fillText(l,w/2,h/2+(n-(lines.length-1)/2)*size*.95));
+  const px0=g.getImageData(0,0,w,h).data;
+  const inside=(px,py)=>px>=0&&px<w&&py>=0&&py<h&&px0[((py|0)*w+(px|0))*4+3]>128;
+  for(let i=0;i<120000&&items.length<600;i++){
+    const t=words[Math.random()*words.length|0],f=6+Math.random()*3;
+    x.font=`bold ${f}px Arial`;
+    const tw=x.measureText(t).width,px=Math.random()*w,py=Math.random()*h;
+    if(![-tw/2,-tw/4,0,tw/4,tw/2].every(o=>inside(px+o,py)))continue;
+    if(placed.some(p=>Math.abs(p.x-px)<(p.w+tw)/2+2&&Math.abs(p.y-py)<(p.f+f)/2))continue;
+    placed.push({x:px,y:py,w:tw,f});
+    items.push({t,x:px,y:py,f,d:items.length*8,c:Math.random()<.08?'#fff':'#ff2d4f'});
+  }
+}
+function draw(now){
+  x.clearRect(0,0,innerWidth,innerHeight);
+  x.textAlign='center';x.textBaseline='middle';
+  for(const i of items){
+    const a=Math.min(1,Math.max(0,(now-t0-i.d)/500));
+    x.globalAlpha=a;x.font=`bold ${i.f}px Arial`;x.fillStyle=i.c;x.fillText(i.t,i.x,i.y);
+  }
+  requestAnimationFrame(draw);
+}
+s.onclick=()=>{s.style.display='none';c.style.display='block';build();t0=performance.now();requestAnimationFrame(draw)};
+onresize=()=>{if(t0)build()};
+</script></body></html>
